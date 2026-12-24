@@ -12,6 +12,7 @@ This repository holds the downloads and release notes. The source code is not pu
 | **VS Code** | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=iqson.iqson-coder), or search for "IQ Son Coder" in the Extensions view |
 | **JetBrains IDEs** (PhpStorm, IntelliJ IDEA, PyCharm, WebStorm, GoLand, ...) | [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37687-iq-son-coder) (in review), or download the zip from [Releases](../../releases/latest) and use *Settings → Plugins → ⚙ → Install Plugin from Disk…* |
 | **Terminal** | `npm install -g iqson-coder`, then run `iqson` ([npm](https://www.npmjs.com/package/iqson-coder)) |
+| **Zed** and other ACP editors | Install the terminal app, then add `"agent_servers": { "IQ Son": { "command": "iqson", "args": ["acp"] } }` to Zed's `settings.json` and start an IQ Son thread in the agent panel |
 
 Every file is also on the [Releases](../../releases) page.
 
@@ -35,7 +36,7 @@ Every file is also on the [Releases](../../releases) page.
 - VS Code 1.90 or newer.
 - JetBrains IDEs 2024.1 or newer. Windows (x64) needs nothing else; on macOS, Linux and Windows on ARM, Node.js 20 or
   newer has to be installed.
-- Terminal: Node.js 18.17 or newer.
+- Terminal and Zed: Node.js 18.17 or newer.
 
 ## Help
 
