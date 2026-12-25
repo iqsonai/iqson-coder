@@ -35,10 +35,12 @@ your key), then add this to Zed's `settings.json`:
 ```json
 {
   "agent_servers": {
-    "IQ Son": { "command": "iqson", "args": ["acp"] }
+    "IQ Son": { "type": "custom", "command": "iqson", "args": ["acp"] }
   }
 }
 ```
+
+On Windows write `"command": "iqson.cmd"` instead of `"iqson"`.
 
 Open the agent panel and start a new **IQ Son** thread. The mode (Auto, Ask, Plan) and the model are picked in the
 panel; tasks started there also show up in `/history` in the terminal.
