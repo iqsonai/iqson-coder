@@ -29,7 +29,7 @@ function env(name) {
 }
 
 // src/brand.ts
-var VERSION = "1.0.11", brand = {
+var VERSION = "1.0.12", brand = {
   id: "iqson",
   siteUrl: "https://iqson.ai",
   homeUrl: "https://iqson.ai",
@@ -2222,16 +2222,21 @@ var HISTORY_CHAR_BUDGET = 35e4, SUMMARIZE_AT = 22e4, Session = class _Session {
         let tools = toolsForMode(this.mode), sys = this.messages[0];
         sys.role === "system" && (this.messages[0] = { role: "system", content: replaceModeLine(sys.content, this.mode) });
         let { text: reply, calls, finishReason } = await this.streamOnce(key, tools, signal, settings);
-        if (calls.forEach((c2, i) => {
+        calls.forEach((c2, i) => {
           c2.id || (c2.id = `call_${Date.now().toString(36)}_${step}_${i}`);
           try {
             JSON.parse(c2.function.arguments || "{}");
           } catch {
             c2.function.arguments = "{}", c2.__truncated = !0;
           }
-        }), this.messages.push({ role: "assistant", content: reply || null, ...calls.length ? { tool_calls: calls } : {} }), !calls.length) {
+        });
+        let empty = !reply.trim() && !calls.length;
+        if (empty || this.messages.push({ role: "assistant", content: reply || null, ...calls.length ? { tool_calls: calls } : {} }), !calls.length) {
           if (finishReason === "length" && continuations < 2) {
-            continuations++, this.messages.push({ role: "user", content: "(Your reply was cut off by the output limit. Continue exactly where you stopped, without repeating.)" });
+            continuations++, this.messages.push({
+              role: "user",
+              content: empty ? "(Your reply came back empty: the output limit was used up before you wrote anything. Think briefly and act now: call a tool or write the reply, in small steps.)" : "(Your reply was cut off by the output limit. Continue exactly where you stopped, without repeating.)"
+            });
             continue;
           }
           this.host.emit({ type: "done", reason: "answered" });
@@ -4254,7 +4259,7 @@ function installRtlOutput(shapeOnly) {
   let write = process.stdout.write.bind(process.stdout);
   process.stdout.write = (chunk, ...rest) => (typeof chunk == "string" && hasArabic(chunk) && (chunk = fixRtl(chunk, shapeOnly)), write(chunk, ...rest));
 }
-var VERSION2 = "1.0.11";
+var VERSION2 = "1.0.12";
 function parseArgs(argv) {
   let a = { print: !1, plan: !1, yes: !1, ask: !1, cwd: process.cwd(), continue: !1, help: !1, version: !1, update: !1 }, rest = [];
   for (let i = 0; i < argv.length; i++) {
