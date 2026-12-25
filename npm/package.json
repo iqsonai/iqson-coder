@@ -1,0 +1,40 @@
+{
+  "name": "iqson-coder",
+  "version": "1.0.11",
+  "description": "IQ Son Coder for the terminal: an AI coding agent that reads, edits and tests your project from any shell, paid from your IQ Son wallet.",
+  "license": "MIT",
+  "author": "IQ Son (https://iqson.ai)",
+  "homepage": "https://iqson.ai/developer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iqsonai/iqson-coder.git",
+    "directory": "npm"
+  },
+  "keywords": [
+    "iqson",
+    "ai",
+    "agent",
+    "coding-agent",
+    "cli",
+    "terminal",
+    "assistant",
+    "developer-tools"
+  ],
+  "type": "commonjs",
+  "bin": {
+    "iqson": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "readme.md"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "optionalDependencies": {
+    "playwright-core": "1.49.1"
+  }
+}
