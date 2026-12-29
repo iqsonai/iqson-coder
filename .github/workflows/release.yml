@@ -1,0 +1,67 @@
+name: Release
+
+# Makes a release that holds the three IQ Son Coder tools as they are offered on iqson.ai/downloads.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, as a date (2026.12.29)"
+        required: true
+      notes:
+        description: "What is new (Markdown; write \\n for a new line)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collect the files
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          base=https://iqson.ai/downloads
+          ver() { curl -fsSL "$base/$1" | sed -E 's/.*"version":"([^"]+)".*/\1/'; }
+          v=$(ver iqson-coder.json)
+          j=$(ver iqson-coder-jetbrains.json)
+          c=$(ver iqson-coder-cli.json)
+          mkdir files
+          curl -fsSL -o "files/iqson-coder-vscode-$v.vsix" "$base/iqson-coder.vsix"
+          curl -fsSL -o "files/iqson-coder-jetbrains-$j.zip" "$base/iqson-coder-jetbrains.zip"
+          curl -fsSL -o "files/iqson-coder-cli-$c.tgz" "$base/iqson-coder-cli.tgz"
+          {
+            echo "The three IQ Son Coder tools in one place."
+            echo
+            echo "| File | For | Version |"
+            echo "| --- | --- | --- |"
+            echo "| \`iqson-coder-vscode-$v.vsix\` | VS Code | $v |"
+            echo "| \`iqson-coder-jetbrains-$j.zip\` | JetBrains IDEs 2024.1 or newer | $j |"
+            echo "| \`iqson-coder-cli-$c.tgz\` | Terminal, Zed and other ACP editors (Node.js 18.17 or newer) | $c |"
+            echo
+            echo "**Install**"
+            echo
+            echo "- VS Code: Extensions view, \`...\` menu, *Install from VSIX...*"
+            echo "- JetBrains: *Settings > Plugins > gear icon > Install Plugin from Disk...* and pick the zip as it is."
+            echo "- Terminal: \`npm install -g iqson-coder\`, then run \`iqson\`."
+            echo "- Zed and other editors that speak the Agent Client Protocol: install the terminal app, then add \`\"agent_servers\": { \"IQ Son\": { \"command\": \"iqson\", \"args\": [\"acp\"] } }\` to Zed's \`settings.json\`."
+            echo
+            if [ -n "$NOTES" ]; then printf '%b\n\n' "$NOTES"; fi
+            echo "**SHA-256**"
+            echo
+            echo '```'
+            (cd files && sha256sum *)
+            echo '```'
+          } > body.md
+          cat body.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          title="IQ Son Coder, $(date -u -d "${TAG//./-}" +'%-d %B %Y')"
+          gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes-file body.md --latest
